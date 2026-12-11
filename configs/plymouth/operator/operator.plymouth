@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=operator
+Description=One operator, some ms and norf: the blue target, its violet neon arcs, their reflections
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/operator
+ScriptFile=/usr/share/plymouth/themes/operator/operator.script
+UseFirmwareBackground=false

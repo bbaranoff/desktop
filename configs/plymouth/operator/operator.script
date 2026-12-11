@@ -1,0 +1,157 @@
+# operator.script - the Plymouth theme « operator » (operator-full's ISO and installed system).
+#
+# THE MARK: the blue target disc, violet neon arcs turning around it, their light reflected on the
+# disc and on « One operator, some ms and norf. » written under it in orange. Computed, not drawn:
+# tools/plymouth-render-operator.py writes N_IMG frames (one turn of the light), shown one every
+# 2 refreshes (1/50 s each): a turn in 1.76 s. Read one frame at a time, when it is shown (never all
+# of them: 44 frames of 1280x960 held at once are 216 MB); scaled only when the screen is smaller.
+#
+# THE PROMPTS (passphrase of the LUKS /home, TPM PIN, password: systemd-ask-password's plymouth
+# agent calls display_password_callback): the question in orange under the mark, a field of dark
+# glass with a violet edge, one violet dot per typed character, a blinking cursor. Messages (plymouth
+# display-message) show in the same place, small, and go after 6 s.
+
+N_IMG = 44;
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+Window.SetBackgroundTopColor(0.039, 0.043, 0.078);       # the frames' own background (10, 11, 20)
+Window.SetBackgroundBottomColor(0.039, 0.043, 0.078);
+
+fun nom(i) {
+    if (i < 10) return "operator-00" + i + ".png";
+    if (i < 100) return "operator-0" + i + ".png";
+    return "operator-" + i + ".png";
+}
+
+IMG_W = Image(nom(0)).GetWidth();       # the size they were rendered at (the ISO: 1280x960)
+IMG_H = Image(nom(0)).GetHeight();
+
+# the size of the mark: its own, or what fits in 90 % of the screen
+k = 1;
+if (IMG_W > sw * 0.9) k = sw * 0.9 / IMG_W;
+if (IMG_H * k > sh * 0.9) k = sh * 0.9 / IMG_H;
+mw = Math.Int(IMG_W * k);
+mh = Math.Int(IMG_H * k);
+mx = Math.Int((sw - mw) / 2);
+my = Math.Int((sh - mh) / 2 - sh * 0.06);
+
+fun cadre(i) {
+    im = Image(nom(i));
+    if (k < 1) im = im.Scale(mw, mh);
+    return im;
+}
+marque = Sprite(cadre(0));
+marque.SetX(mx);
+marque.SetY(my);
+marque.SetZ(10);
+vue = 0;
+tick = 0;
+
+# ── the prompts ────────────────────────────────────────────────────────────────────────────
+champ_img = Image("champ.png");
+fw = Math.Int(mw * 0.62);
+fh = Math.Int(fw * 120 / 1040);
+fx = Math.Int((sw - fw) / 2);
+fy = Math.Int(my + mh * 0.93);                 # under the text of the mark
+champ = Sprite(champ_img.Scale(fw, fh));
+champ.SetX(fx);
+champ.SetY(fy);
+champ.SetZ(20);
+champ.SetOpacity(0);
+question = Sprite();
+question.SetZ(20);
+points = Sprite();
+points.SetZ(21);
+curseur_img = Image.Text("|", 0.67, 0.43, 1, 1, "Ubuntu 18");
+curseur = Sprite(curseur_img);
+curseur.SetZ(22);
+curseur.SetOpacity(0);
+saisie = 0;
+message = Sprite();
+message.SetZ(20);
+message_t = 0;
+
+fun refresh_callback() {
+    tick++;
+    f = Math.Int(tick / 2) % N_IMG;
+    if (f != vue) {
+        vue = f;
+        marque.SetImage(cadre(f));
+    }
+    if (saisie == 1 && Math.Int(tick / 25) % 2 == 0) {
+        curseur.SetOpacity(1);
+    } else {
+        curseur.SetOpacity(0);
+    }
+    if (message_t > 0) {
+        message_t--;
+        if (message_t == 0) message.SetOpacity(0);
+    }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun display_password_callback(prompt, bullets) {
+    q = Image.Text(prompt, 1, 0.62, 0.22, 1, "Ubuntu 16");      # orange, as the mark's line
+    question.SetImage(q);
+    question.SetX((sw - q.GetWidth()) / 2);
+    question.SetY(fy - q.GetHeight() - fh * 0.25);
+    question.SetOpacity(1);
+    champ.SetOpacity(1);
+    marge = fh * 0.45;
+    pw = 0;
+    if (bullets > 0) {
+        t = "";
+        for (i = 0; i < bullets; i++) t = t + "● ";
+        pts = Image.Text(t, 0.67, 0.43, 1, 1, "Ubuntu 14");
+        points.SetImage(pts);
+        points.SetX(fx + marge);
+        points.SetY(fy + (fh - pts.GetHeight()) / 2);
+        points.SetOpacity(1);
+        pw = pts.GetWidth();
+    } else {
+        points.SetOpacity(0);
+    }
+    curseur.SetX(fx + marge + pw);
+    curseur.SetY(fy + (fh - curseur_img.GetHeight()) / 2);
+    message.SetOpacity(0);
+    saisie = 1;
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_question_callback(prompt, entry) {
+    q = Image.Text(prompt, 1, 0.62, 0.22, 1, "Ubuntu 16");
+    question.SetImage(q);
+    question.SetX((sw - q.GetWidth()) / 2);
+    question.SetY(fy - q.GetHeight() - fh * 0.25);
+    question.SetOpacity(1);
+    champ.SetOpacity(1);
+    e = Image.Text(entry, 0.95, 0.93, 1, 1, "Ubuntu 15");
+    points.SetImage(e);
+    points.SetX(fx + fh * 0.45);
+    points.SetY(fy + (fh - e.GetHeight()) / 2);
+    points.SetOpacity(1);
+    curseur.SetX(fx + fh * 0.45 + e.GetWidth());
+    curseur.SetY(fy + (fh - curseur_img.GetHeight()) / 2);
+    saisie = 1;
+}
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+
+fun display_normal_callback() {
+    champ.SetOpacity(0);
+    question.SetOpacity(0);
+    points.SetOpacity(0);
+    curseur.SetOpacity(0);
+    saisie = 0;
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+fun message_callback(text) {
+    m = Image.Text(text, 0.75, 0.70, 0.90, 1, "Ubuntu 12");
+    message.SetImage(m);
+    message.SetX((sw - m.GetWidth()) / 2);
+    message.SetY(fy + fh * 1.4);
+    message.SetOpacity(1);
+    message_t = 300;
+}
+Plymouth.SetMessageFunction(message_callback);
