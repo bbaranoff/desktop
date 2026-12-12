@@ -15,5 +15,8 @@ if (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then
 fi
 echo "Dashboard injoignable sur $PORT - repli sur une copie locale" >&2
 D="$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")/osmo-operator"
-mkdir -p "$D" && cp -f /usr/share/osmo-operator/info.html "$D/help.html" 2>/dev/null
+# the copy: the module's (osmo-banc-desktop: /opt/GSM/desktop/configs/info.html), else osmo-operator's
+SRC="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)/configs/info.html"
+[ -f "$SRC" ] || SRC=/usr/share/osmo-operator/info.html
+mkdir -p "$D" && cp -f "$SRC" "$D/help.html" 2>/dev/null
 exec xdg-open "file://$D/help.html"

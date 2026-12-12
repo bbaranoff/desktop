@@ -1,12 +1,13 @@
 # osmo-paint.desktop - launcher: on-screen drawing overlay (pen, shapes,
-# eraser) over the desktop. Runs tools/overlay-draw.py.
+# eraser) over the desktop. Runs osmo-overlay-draw (tools/overlay-draw.py, operator-tool-overlay-draw).
 [Desktop Entry]
 Type=Application
 Name=Peinture (overlay)
 Name[fr]=Peinture (overlay)
 Comment=Dessin au premier plan par-dessus le bureau : feutre, formes, gomme
 Comment[fr]=Dessin au premier plan par-dessus le bureau : feutre, formes, gomme
-Exec=/opt/GSM/osmo-operator/tools/overlay-draw.py
+Exec=osmo-overlay-draw
+TryExec=osmo-overlay-draw
 Icon=osmo-paint
 Terminal=false
 Categories=Graphics;Utility;

@@ -1,0 +1,15 @@
+# osmo-balise.desktop - /etc/xdg/autostart: the mast beacon follows the bench in every GNOME session
+# (wallpaper: day at rest, evening with the red / green beacon while the bench runs).
+# osmo-balise is the command of operator-tool-osmo-balise (tools/osmo-balise.py); without it
+# (TryExec) the session simply keeps the day picture. A ~/.config/autostart file of the same name
+# overrides this one (XDG rule: no double daemon).
+[Desktop Entry]
+Type=Application
+Name=osmo-balise
+Comment=La balise du mat suit le banc (fond d'ecran jour / soir)
+Exec=osmo-balise suivre
+TryExec=osmo-balise
+OnlyShowIn=GNOME;Unity;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5
+NoDisplay=true

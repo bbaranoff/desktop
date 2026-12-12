@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<!-- osmo-banc-desktop: the bench's backgrounds in Settings > Appearance (added to the others,
+     none removed). The beacon variants are built at package build time (debian/rules). -->
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Banc GSM - clair</name>
+    <filename>/usr/share/backgrounds/osmo-balise/jour.png</filename>
+    <filename-dark>/usr/share/backgrounds/osmo-balise/jour.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0b1020</pcolor>
+    <scolor>#0b1020</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Banc GSM - sombre</name>
+    <filename>/usr/share/backgrounds/osmo-balise/soir.png</filename>
+    <filename-dark>/usr/share/backgrounds/osmo-balise/soir.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0b1020</pcolor>
+    <scolor>#0b1020</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Banc GSM - ville</name>
+    <filename>/usr/share/backgrounds/gsm-lab-ville.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/gsm-lab-ville.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0b1020</pcolor>
+    <scolor>#0b1020</scolor>
+  </wallpaper>
+</wallpapers>

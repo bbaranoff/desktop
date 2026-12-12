@@ -1,0 +1,10 @@
+#!/bin/sh
+# osmo-banc-desktop prerm: the theme « operator » leaves the alternatives; default.plymouth goes back
+# to the next one (auto mode).
+set -e
+case "$1" in
+    remove|deconfigure)
+        update-alternatives --remove default.plymouth /usr/share/plymouth/themes/operator/operator.plymouth ;;
+esac
+#DEBHELPER#
+exit 0

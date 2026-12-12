@@ -1,0 +1,78 @@
+# 90_osmo-banc-desktop.gschema.override - the GNOME look of the bench, as DEFAULTS for every account
+# (osmo-banc-desktop installs it into /usr/share/glib-2.0/schemas; glib-compile-schemas runs from
+# the dpkg trigger of libglib2.0). The same values osmo-operator's ISO wrote in
+# iso_modules/80-chroot.d/64-apparence.sh and tools/gnome-extensions-install.sh.
+#
+# Defaults only: an account that already chose its own value (its wallpaper, its dock) keeps it;
+# `gsettings reset <schema> <key>` goes back to the bench's. Each schema is written three times
+# where Ubuntu does it too: the plain section, [schema:ubuntu] (10_ubuntu-settings.gschema.override
+# sets the Ubuntu values there and the ubuntu session reads it first) and [schema:GNOME-Greeter]
+# (the gdm screen).
+# Not here (the live session of the ISO only, build/iso.sh): screen lock and sleep off, the keyboard.
+
+[org.gnome.desktop.interface]
+color-scheme='default'
+gtk-theme='Yaru-blue'
+icon-theme='Yaru-blue'
+cursor-theme='Yaru'
+
+[org.gnome.desktop.interface:ubuntu]
+color-scheme='default'
+gtk-theme='Yaru-blue'
+icon-theme='Yaru-blue'
+cursor-theme='Yaru'
+
+[org.gnome.desktop.interface:GNOME-Greeter]
+color-scheme='default'
+gtk-theme='Yaru-blue'
+icon-theme='Yaru-blue'
+cursor-theme='Yaru'
+
+# the wallpaper: the DAY picture of the mast beacon (osmo-balise turns it to the evening while the bench runs)
+
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/osmo-balise/jour.png'
+picture-uri-dark='file:///usr/share/backgrounds/osmo-balise/jour.png'
+picture-options='zoom'
+primary-color='#0d1b2a'
+
+[org.gnome.desktop.background:ubuntu]
+picture-uri='file:///usr/share/backgrounds/osmo-balise/jour.png'
+picture-uri-dark='file:///usr/share/backgrounds/osmo-balise/jour.png'
+picture-options='zoom'
+primary-color='#0d1b2a'
+
+[org.gnome.desktop.background:GNOME-Greeter]
+picture-uri='file:///usr/share/backgrounds/osmo-balise/jour.png'
+picture-uri-dark='file:///usr/share/backgrounds/osmo-balise/jour.png'
+picture-options='zoom'
+primary-color='#0d1b2a'
+
+# desktop icons (DING): the home folder only, top left, where the wallpaper leaves room
+
+[org.gnome.shell.extensions.ding]
+start-corner='top-left'
+show-home=true
+show-trash=false
+show-volumes=false
+show-network-volumes=false
+show-drop-place=false
+
+[org.gnome.shell.extensions.ding:ubuntu]
+start-corner='top-left'
+show-home=true
+show-trash=false
+show-volumes=false
+show-network-volumes=false
+show-drop-place=false
+
+# the dock: the bench's favorites (an entry whose .desktop is not installed is skipped by GNOME Shell),
+# and EasyScreenCast enabled (installed by this package in /usr/share/gnome-shell/extensions)
+
+[org.gnome.shell]
+favorite-apps=['osmo-info.desktop', 'firefox.desktop', 'firefox_firefox.desktop', 'org.gnome.Nautilus.desktop', 'claude.desktop', 'osmo-launch.desktop', 'osmo-gtk.desktop', 'osmo-install.desktop', 'osmo-tutorial.desktop', 'osmo-addition.desktop', 'osmo-multi.desktop', 'osmo-update.desktop', 'osmo-paint.desktop', 'deka.desktop', 'linphone.desktop', 'osmo-wireshark-root.desktop', 'osmo-pmos.desktop', 'osmo-lte.desktop']
+enabled-extensions=['EasyScreenCast@iacopodeenosee.gmail.com']
+
+[org.gnome.shell:ubuntu]
+favorite-apps=['osmo-info.desktop', 'firefox.desktop', 'firefox_firefox.desktop', 'org.gnome.Nautilus.desktop', 'claude.desktop', 'osmo-launch.desktop', 'osmo-gtk.desktop', 'osmo-install.desktop', 'osmo-tutorial.desktop', 'osmo-addition.desktop', 'osmo-multi.desktop', 'osmo-update.desktop', 'osmo-paint.desktop', 'deka.desktop', 'linphone.desktop', 'osmo-wireshark-root.desktop', 'osmo-pmos.desktop', 'osmo-lte.desktop']
+enabled-extensions=['EasyScreenCast@iacopodeenosee.gmail.com']

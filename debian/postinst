@@ -1,0 +1,46 @@
+#!/bin/sh
+# osmo-banc-desktop postinst: the Plymouth theme « operator » becomes the boot splash, the dconf system
+# database (terminal profile, shortcuts) is compiled. The initramfs is rebuilt by the update-initramfs
+# trigger (debian/osmo-banc-desktop.triggers). Nothing in the accounts is touched.
+set -e
+T=/usr/share/plymouth/themes/operator/operator.plymouth
+S=/var/lib/osmo-banc-desktop
+C=/etc/plymouth/plymouthd.conf
+case "$1" in
+    configure)
+        # priority 250: above Ubuntu's (bgrt 110) and the bench's other themes (osmo-bts 200 ... travelling 240)
+        update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$T" 250
+        mkdir -p "$S"
+        # the FIRST time only: chosen explicitly (over a theme set by hand before), and named in
+        # plymouthd.conf (read before the alternative). Afterwards an admin's choice stays.
+        if [ ! -e "$S/plymouth-choisi" ]; then
+            update-alternatives --set default.plymouth "$T" >/dev/null
+            if [ -f "$C" ]; then
+                cp -p "$C" "$S/plymouthd.conf.orig"
+                if grep -q '^Theme=' "$C"; then
+                    sed -i 's/^Theme=.*/Theme=operator/' "$C"
+                elif grep -q '^\[Daemon\]' "$C"; then
+                    sed -i 's/^\[Daemon\].*/&\nTheme=operator/' "$C"
+                else
+                    printf '\n[Daemon]\nTheme=operator\n' >> "$C"
+                fi
+            else
+                mkdir -p /etc/plymouth
+                printf '[Daemon]\nTheme=operator\n' > "$C"
+                touch "$S/plymouthd.conf.cree"
+            fi
+            touch "$S/plymouth-choisi"
+        fi
+        # the system dconf database is read only through a profile that names it
+        if [ ! -e /etc/dconf/profile/user ]; then
+            mkdir -p /etc/dconf/profile
+            printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user
+            touch "$S/dconf-profile.cree"
+        elif ! grep -q '^system-db:local$' /etc/dconf/profile/user; then
+            echo "osmo-banc-desktop: /etc/dconf/profile/user does not name system-db:local - terminal profile and shortcuts not applied" >&2
+        fi
+        if command -v dconf >/dev/null 2>&1; then dconf update || true; fi
+        ;;
+esac
+#DEBHELPER#
+exit 0

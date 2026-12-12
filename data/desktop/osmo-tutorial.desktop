@@ -1,13 +1,14 @@
 # osmo-tutorial.desktop - launcher: the tutorial of the
-# bench. Runs /usr/local/bin/osmo-tutorial.
+# bench. Runs osmo-tutorial (tools/osmo-tutorial.sh, operator-tool-osmo-tutorial).
 [Desktop Entry]
 Type=Application
 Name=Tutoriel
 Name[fr]=Tutoriel
 Comment=Prise en main du banc : demarrer, appeler, regarder, aller plus loin
 Comment[fr]=Prise en main du banc : demarrer, appeler, regarder, aller plus loin
-Exec=/usr/local/bin/osmo-tutorial
-Icon=/usr/share/osmo-operator/icons/osmo-tutorial.svg
+Exec=osmo-tutorial
+TryExec=osmo-tutorial
+Icon=osmo-tutorial
 Terminal=false
 Categories=System;Documentation;
 Keywords=tutoriel;aide;demarrage;quickstart;

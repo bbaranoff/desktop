@@ -1,12 +1,13 @@
 # osmo-dino.desktop - launcher: the dino game (Sun, Moon and computed shadows).
-# Runs tools/osmo-dino.py --app.
+# Runs osmo-dino --app (tools/osmo-dino.py, command of operator-tool-osmo-dino).
 [Desktop Entry]
 Type=Application
 Name=Dino (Coureur d'ombres)
 Name[fr]=Dino (Coureur d'ombres)
 Comment=Le jeu du dino : Soleil, Lune et ombres calculees
 Comment[fr]=Le jeu du dino : Soleil, Lune et ombres calculees
-Exec=/opt/GSM/osmo-operator/tools/osmo-dino.py --app
+Exec=osmo-dino --app
+TryExec=osmo-dino
 Icon=osmo-dino
 Terminal=false
 Categories=Game;ArcadeGame;

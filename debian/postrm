@@ -1,0 +1,26 @@
+#!/bin/sh
+# osmo-banc-desktop postrm: plymouthd.conf and the dconf profile back as they were before the package
+# (only when still as the package left them), dconf database recompiled, initramfs rebuilt.
+set -e
+S=/var/lib/osmo-banc-desktop
+C=/etc/plymouth/plymouthd.conf
+case "$1" in
+    remove|purge)
+        if [ -e "$S/plymouthd.conf.cree" ]; then
+            if [ "$(cat "$C" 2>/dev/null)" = "$(printf '[Daemon]\nTheme=operator')" ]; then unlink "$C"; fi
+        elif [ -f "$S/plymouthd.conf.orig" ]; then
+            if grep -q '^Theme=operator$' "$C" 2>/dev/null; then cp -p "$S/plymouthd.conf.orig" "$C"; fi
+        fi
+        if [ -e "$S/dconf-profile.cree" ] && [ "$(cat /etc/dconf/profile/user 2>/dev/null)" = "$(printf 'user-db:user\nsystem-db:local')" ]; then
+            unlink /etc/dconf/profile/user
+        fi
+        for f in plymouth-choisi plymouthd.conf.cree plymouthd.conf.orig dconf-profile.cree; do
+            if [ -e "$S/$f" ]; then unlink "$S/$f"; fi
+        done
+        rmdir "$S" 2>/dev/null || true
+        if command -v dconf >/dev/null 2>&1; then dconf update || true; fi
+        if command -v dpkg-trigger >/dev/null 2>&1; then dpkg-trigger --no-await update-initramfs 2>/dev/null || true; fi
+        ;;
+esac
+#DEBHELPER#
+exit 0

@@ -1,0 +1,15 @@
+# osmo-ding-refresh.desktop - /etc/xdg/autostart: Desktop Icons NG opens its full-screen window
+# before GNOME Shell has painted the wallpaper and keeps the greeter's picture on top of ours.
+# Killing it once the session is open is enough: the extension restarts it within a second.
+# [d]ing.js: the pattern does not match this sh -c itself. Double quotes: the Exec is valid
+# (desktop-file-validate), the ISO's single-quoted one was not.
+[Desktop Entry]
+Type=Application
+Name=osmo-operator : rafraichit les icones du bureau
+Comment=Relance Desktop Icons NG une fois le fond d ecran peint
+Exec=sh -c "sleep 12; pkill -f extensions/ding@rastersoft.com/app/[d]ing.js; exit 0"
+Terminal=false
+NoDisplay=true
+OnlyShowIn=GNOME;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=12

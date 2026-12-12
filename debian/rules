@@ -1,12 +1,40 @@
 #!/usr/bin/make -f
-# osmo-banc-desktop: the tree of the module as is, into /opt/GSM/desktop. Nothing to build.
-DEST := debian/osmo-banc-desktop/opt/GSM/desktop
+# osmo-banc-desktop: the tree of the module as is, into /opt/GSM/desktop, AND the look of the bench
+# for every account of the machine (the desktop osmo-operator's ISO had):
+#   /usr/share/applications, /usr/share/icons/hicolor/scalable/apps   the module's launchers, icons
+#   /usr/share/backgrounds (+ gnome-background-properties)            the wallpapers, the beacon
+#   /usr/share/glib-2.0/schemas/90_osmo-banc-desktop.gschema.override  wallpaper, dock, theme, DING,
+#                                                                     extensions: defaults
+#   /usr/share/gnome-shell/extensions/EasyScreenCast@...              the extension (vendored zip)
+#   /etc/dconf/db/local.d/                                            terminal profile, shortcuts
+#   /etc/xdg/autostart/                                               beacon, DING refresh
+#   /usr/share/plymouth/themes/operator                               the boot splash, its frames
+#                                                                     RENDERED HERE (~2 min)
+# debian/postinst makes « operator » the default Plymouth theme and compiles the dconf database.
+P    := debian/osmo-banc-desktop
+DEST := $(P)/opt/GSM/desktop
+PLY  := debian/build-plymouth
+BAL  := debian/build-balise
+APPS := claude osmo-dino osmo-info osmo-paint osmo-tutorial
+ESC  := EasyScreenCast@iacopodeenosee.gmail.com
 
 %:
 	dh $@
 
-override_dh_auto_clean override_dh_auto_build override_dh_auto_test:
+override_dh_auto_clean:
+	rm -rf debian/build-plymouth debian/build-balise
+
+override_dh_auto_test:
 	@:
+
+# the 44 frames of the Plymouth theme (one turn of the light, 1280x960) and the 4 variants of the
+# beacon's picture: computed (Pillow, numpy), not stored in git
+override_dh_auto_build:
+	mkdir -p $(PLY) $(BAL)
+	n="$$(python3 tools/plymouth-render-operator.py --out $(PLY) --size 1280 960)" \
+	  && [ "$$n" = 44 ] || { echo "plymouth: $$n frames, operator.script wants 44" >&2; exit 1; }
+	OSMO_BALISE_CONF=- OSMO_BALISE_SORTIE=$(CURDIR)/$(BAL) \
+	  python3 tools/osmo-balise.py generer configs/osmo-balise-soir.png configs/osmo-balise-jour.png
 
 # the files are scripts and data of the bench, not programs to strip, compress or scan
 override_dh_strip override_dh_dwz override_dh_shlibdeps override_dh_strip_nondeterminism override_dh_compress:
@@ -18,3 +46,28 @@ override_dh_fixperms:
 override_dh_auto_install:
 	install -d $(DEST)
 	tar --exclude=./debian --exclude=./dist --exclude=./.git --exclude=./.gitignore --exclude=./Makefile.deb -cf - . | tar -C $(DEST) -xf -
+	# launchers and their icons (the icon of claude.desktop is osmo-claude: « claude » is too common a name)
+	for a in $(APPS); do install -D -m644 data/desktop/$$a.desktop $(P)/usr/share/applications/$$a.desktop; done
+	for a in osmo-dino osmo-info osmo-paint osmo-tutorial; do install -D -m644 data/$$a.svg $(P)/usr/share/icons/hicolor/scalable/apps/$$a.svg; done
+	install -D -m644 data/claude.svg $(P)/usr/share/icons/hicolor/scalable/apps/osmo-claude.svg
+	# wallpapers: the beacon (day = the default, evening, the variants), the GSM LAB pictures
+	install -d $(P)/usr/share/backgrounds/osmo-balise
+	install -m644 configs/osmo-balise-jour.png $(P)/usr/share/backgrounds/osmo-balise/jour.png
+	install -m644 configs/osmo-balise-soir.png $(P)/usr/share/backgrounds/osmo-balise/soir.png
+	cp -r $(BAL)/. $(P)/usr/share/backgrounds/osmo-balise/
+	for f in gsm-lab-wallpaper.jpg gsm-lab-fond.jpg gsm-lab-ville.jpg gsm-lab-antenne.jpg; do install -m644 configs/$$f $(P)/usr/share/backgrounds/$$f; done
+	install -D -m644 configs/gnome/osmo-banc-desktop.xml $(P)/usr/share/gnome-background-properties/osmo-banc-desktop.xml
+	# GNOME defaults, extension, dconf system database, autostart
+	install -D -m644 configs/gnome/90_osmo-banc-desktop.gschema.override $(P)/usr/share/glib-2.0/schemas/90_osmo-banc-desktop.gschema.override
+	install -d $(P)/usr/share/gnome-shell/extensions/$(ESC)
+	python3 -I -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" \
+	  configs/gnome-extensions/$(ESC).zip $(P)/usr/share/gnome-shell/extensions/$(ESC)
+	install -D -m644 configs/dconf/10-osmo-terminal $(P)/etc/dconf/db/local.d/10-osmo-terminal
+	install -D -m644 configs/dconf/20-osmo-keys $(P)/etc/dconf/db/local.d/20-osmo-keys
+	install -D -m644 configs/autostart/osmo-balise.desktop $(P)/etc/xdg/autostart/osmo-balise.desktop
+	install -D -m644 configs/autostart/osmo-ding-refresh.desktop $(P)/etc/xdg/autostart/osmo-ding-refresh.desktop
+	# Plymouth « operator »: the frames, the theme; a framebuffer in the initramfs to draw them
+	install -d $(P)/usr/share/plymouth/themes/operator
+	install -m644 $(PLY)/*.png configs/plymouth/operator/operator.plymouth configs/plymouth/operator/operator.script \
+	  $(P)/usr/share/plymouth/themes/operator/
+	install -D -m644 configs/plymouth/operator/initramfs-splash $(P)/etc/initramfs-tools/conf.d/osmo-banc-desktop-splash

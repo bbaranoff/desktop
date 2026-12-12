@@ -2,14 +2,26 @@ Source: osmo-banc-desktop
 Section: net
 Priority: optional
 Maintainer: bbaranoff <bastienbaranoff@hotmail.fr>
-Build-Depends: debhelper-compat (= 13)
+Build-Depends: debhelper-compat (= 13), python3, python3-pil, python3-numpy, fonts-ubuntu
 Standards-Version: 4.6.2
 Homepage: https://github.com/bbaranoff/desktop
 Rules-Requires-Root: no
 
 Package: osmo-banc-desktop
 Architecture: all
-Depends: ${misc:Depends}, bash, python3
+Depends: ${misc:Depends}, bash, python3, plymouth, plymouth-label, dconf-cli
+Recommends: yaru-theme-gtk, yaru-theme-icon, fonts-ubuntu,
+ gnome-shell-extension-desktop-icons-ng, gnome-shell-extension-ubuntu-dock,
+ xdg-utils, xdg-user-dirs, python3-pil, python3-numpy, python3-gi, gir1.2-gtk-3.0, osmo-gtk,
+ operator-tool-osmo-info, operator-tool-osmo-dino, operator-tool-overlay-draw,
+ operator-tool-osmo-tutorial, operator-tool-osmo-claude, operator-tool-osmo-balise
+Suggests: gnome-browser-connector, operator-tool-osmo-op
 Description: GSM bench module desktop: the look of the desktop: wallpapers, conky, plymouth, GNOME, beacon, banner
  A logical module of the GSM bench, taken out of osmo-operator. Its files are
  installed as they are into /opt/GSM/desktop.
+ .
+ It also gives the machine the desktop of the bench, as osmo-operator's ISO had it:
+ the beacon wallpaper, the dock favorites, the Yaru blue theme, the EasyScreenCast
+ extension, the terminal profile (GNOME defaults: an account keeps what it chose),
+ the launchers Claude, Dino, Help, Paint and Tutorial, and the Plymouth boot splash
+ « operator » as the default theme.

@@ -7,3 +7,14 @@ Copyright: 2026 bbaranoff
 License: GPL-3+
  Taken out of osmo-operator (GNU GPL version 3 or later). On Debian systems the
  full text is in /usr/share/common-licenses/GPL-3.
+
+Files: configs/gnome-extensions/EasyScreenCast@iacopodeenosee.gmail.com.zip
+Copyright: EasyScreenCast authors (iacopodeenosee and contributors)
+License: GPL-3+
+ EasyScreenCast version 53 from extensions.gnome.org (no. 690), unchanged,
+ sha256 e0fce1b69cf05eb365fe3d4a3e8c627c6a93beffc18a042b7896249961bc6777.
+
+Files: configs/plymouth/pmos-spin/*
+Copyright: postmarketOS contributors
+License: GPL-3
+ See configs/plymouth/pmos-spin/LICENSE.

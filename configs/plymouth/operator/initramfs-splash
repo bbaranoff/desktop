@@ -1,0 +1,2 @@
+# osmo-banc-desktop: Plymouth draws its images in the initramfs only with a framebuffer.
+FRAMEBUFFER=y

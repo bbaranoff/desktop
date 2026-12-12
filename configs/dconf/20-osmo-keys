@@ -1,0 +1,17 @@
+# 20-osmo-keys - Ctrl+AltGr+Right / Left: the next / previous operator shown by the bench panel
+# (osmo-op of the node module writes /run/osmo-fft/operator). Custom keybindings are RELOCATABLE
+# schemas: a dconf system database, not a gschema override (osmo-operator wrote them with gsettings
+# at each session, iso_modules/85-installeur-bureau.sh). <Mod5> is AltGr (ISO_Level3_Shift).
+# An account with its own custom shortcuts keeps its list.
+[org/gnome/settings-daemon/plugins/media-keys]
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/osmo-op-next/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/osmo-op-prev/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/osmo-op-next]
+name='osmo-operator : arret suivant (Conky)'
+command='osmo-op --next'
+binding='<Control><Mod5>Right'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/osmo-op-prev]
+name='osmo-operator : arret precedent (Conky)'
+command='osmo-op --prev'
+binding='<Control><Mod5>Left'

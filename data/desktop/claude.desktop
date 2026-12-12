@@ -1,13 +1,14 @@
 # claude.desktop - launcher: Claude Code, the terminal AI assistant.
-# Runs /usr/local/bin/osmo-claude-anim.
+# Runs osmo-claude (tools/osmo-claude.sh, command of operator-tool-osmo-claude).
 [Desktop Entry]
 Type=Application
 Name=Claude
 Name[fr]=Claude
 Comment=Claude Code - l assistant IA en terminal
 Comment[fr]=Claude Code - l assistant IA en terminal
-Exec=/usr/local/bin/osmo-claude-anim
-Icon=/usr/share/osmo-operator/icons/claude.svg
+Exec=osmo-claude
+TryExec=osmo-claude
+Icon=osmo-claude
 Terminal=false
 Categories=Development;Utility;
 Keywords=claude;ia;ai;assistant;code;anthropic;
